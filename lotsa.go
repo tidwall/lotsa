@@ -37,14 +37,17 @@ func Ops(count, threads int, op func(i, thread int)) {
 			op(j, i)
 		}
 	}
-	for i := 0; i < threads; i++ {
-		s, e := count/threads*i, count/threads*(i+1)
+	for i, s := 0, 0; i < threads; i++ {
+		e := s + count/threads
+		if i < count%threads {
+			e++
+		}
 		if i == threads-1 {
-			e = count
 			group(i, s, e)
 		} else {
 			go group(i, s, e)
 		}
+		s = e
 	}
 	wg.Wait()
 
